@@ -4,13 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Beyaz Çiçek Bahçesi</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,600&family=Great+Vibes&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
   <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0;
       padding: 0;
@@ -25,16 +23,127 @@
       -webkit-user-select: none;
       touch-action: manipulation;
     }
+    button {
+      font: inherit;
+      color: inherit;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+    h1, p { margin: 0; }
+
     .font-serif-romantic { font-family: 'Cormorant Garamond', Georgia, serif; }
     .font-calligraphy { font-family: 'Great Vibes', 'Cormorant Garamond', cursive; }
 
     .glass-panel {
       background: rgba(10, 16, 28, 0.50);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.25), 0 4px 6px -4px rgba(0, 0, 0, 0.2);
+      transition: background-color 0.2s ease;
     }
+    .glass-panel:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+    /* Avoid expensive per-frame backdrop-filter readback over 60fps canvas on mobile */
+    @media (max-width: 768px) {
+      .glass-panel {
+        background: rgba(10, 16, 28, 0.78);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
+    }
+
+    .top-controls {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .audio-btn {
+      border-radius: 9999px;
+      height: 2.5rem;
+      padding: 0 0.875rem;
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.9);
+    }
+    .audio-label {
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .icon-btn {
+      border-radius: 9999px;
+      width: 2.5rem;
+      height: 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.9);
+    }
+    .icon-sm { width: 1rem; height: 1rem; flex-shrink: 0; }
+    .icon-xs { width: 0.875rem; height: 0.875rem; flex-shrink: 0; }
+    .icon-amber { color: #d97706; }
+
+    .home-header {
+      position: fixed;
+      top: 3.5rem;
+      left: 0;
+      right: 0;
+      margin: 0 auto;
+      z-index: 10;
+      text-align: center;
+      padding: 0 1.25rem;
+      max-width: 42rem;
+      width: 100%;
+      pointer-events: none;
+    }
+    .home-title {
+      font-size: 3rem;
+      line-height: 1.25;
+      color: #fff4f7;
+      font-weight: 400;
+      letter-spacing: 0.025em;
+      text-shadow: 0 4px 22px rgba(255, 220, 235, 0.4);
+    }
+    .home-subtitle {
+      font-style: italic;
+      font-size: 1rem;
+      line-height: 1.5rem;
+      color: rgba(243, 220, 226, 0.9);
+      letter-spacing: 0.025em;
+      margin-top: 0.375rem;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
+    }
+    .home-cta-wrap {
+      position: fixed;
+      bottom: 1.75rem;
+      left: 0;
+      right: 0;
+      margin: 0 auto;
+      z-index: 20;
+      padding: 0 1rem;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+
     .curiosity-btn {
+      pointer-events: auto;
+      border-radius: 9999px;
+      padding: 0.75rem 1.5rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
       background: linear-gradient(135deg, rgba(255,255,255,0.97), rgba(255,242,208,0.94));
       color: #1c130b;
       box-shadow: 0 0 30px rgba(255, 222, 130, 0.45), 0 8px 26px rgba(0, 0, 0, 0.48);
@@ -48,16 +157,39 @@
       transform: scale(0.97);
     }
 
+    .surprise-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0 1.25rem;
+      text-align: center;
+      pointer-events: none;
+    }
+    .ornate-divider {
+      height: 1px;
+      background: linear-gradient(to right, transparent, rgba(253, 230, 138, 0.85), transparent);
+      opacity: 0;
+      transition: opacity 1s ease;
+    }
+    .ornate-divider-top { width: 6rem; margin-bottom: 1rem; }
+    .ornate-divider-bot { width: 8rem; margin: 1rem 0; }
+
     /* Solid Luminous Ornate Calligraphy (100% WebKit/Mobile Safe) */
     .ornate-text {
       font-size: clamp(2.65rem, 9.5vw, 5.8rem);
       line-height: 1.25;
+      max-width: 48rem;
       color: #fff9ea;
       text-shadow:
         0 0 18px rgba(255, 226, 135, 0.9),
         0 0 42px rgba(255, 165, 190, 0.55),
         0 4px 18px rgba(0, 0, 0, 0.72);
       word-spacing: 0.14em;
+      will-change: transform, opacity;
     }
     .ornate-word {
       display: inline-block;
@@ -73,25 +205,28 @@
     .ornate-char.visible {
       opacity: 1;
     }
+    /* GPU-composited pulse instead of repainted text-shadow animation */
     .ornate-complete {
       animation: starGlowPulse 3.8s ease-in-out infinite;
     }
     @keyframes starGlowPulse {
       0%, 100% {
-        text-shadow:
-          0 0 18px rgba(255, 226, 135, 0.9),
-          0 0 42px rgba(255, 165, 190, 0.55),
-          0 4px 18px rgba(0, 0, 0, 0.72);
+        transform: scale(1);
+        opacity: 0.95;
       }
       50% {
-        text-shadow:
-          0 0 28px rgba(255, 238, 168, 1),
-          0 0 64px rgba(255, 150, 190, 0.8),
-          0 4px 18px rgba(0, 0, 0, 0.72);
+        transform: scale(1.028);
+        opacity: 1;
       }
     }
 
     .romantic-subtitle {
+      font-style: italic;
+      font-size: 1.125rem;
+      line-height: 1.625;
+      color: rgba(254, 243, 199, 0.95);
+      max-width: 32rem;
+      padding: 0 0.5rem;
       opacity: 0;
       transform: translateY(12px);
       transition: opacity 1.2s ease, transform 1.2s ease;
@@ -102,6 +237,52 @@
       transform: translateY(0);
     }
 
+    .surprise-controls {
+      position: fixed;
+      bottom: 1.75rem;
+      left: 0;
+      right: 0;
+      margin: 0 auto;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.625rem;
+      padding: 0 1rem;
+      opacity: 0;
+      transition: opacity 1s ease;
+    }
+    .surprise-btn {
+      pointer-events: auto;
+      border-radius: 9999px;
+      padding: 0.5rem 1rem;
+      font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.9);
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+    }
+    .surprise-btn-amber {
+      color: #fef3c7;
+    }
+
+    .toast-pill {
+      position: fixed;
+      top: 4rem;
+      right: 1rem;
+      z-index: 50;
+      border-radius: 9999px;
+      padding: 0.375rem 0.875rem;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.95);
+    }
+
+    .burst-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      pointer-events: none;
+    }
     .page-layer {
       position: fixed;
       inset: 0;
@@ -109,6 +290,8 @@
       height: 100%;
       transition: opacity 0.7s ease, visibility 0.7s ease;
     }
+    .page-home { z-index: 10; }
+    .page-surprise { z-index: 20; }
     .page-hidden {
       opacity: 0;
       visibility: hidden;
@@ -119,80 +302,109 @@
       visibility: visible;
       pointer-events: auto;
     }
+    .hidden { display: none !important; }
+    .pointer-events-none { pointer-events: none; }
+    .cursor-pointer { cursor: pointer; }
     canvas { display: block; width: 100%; height: 100%; }
+
+    @media (min-width: 640px) {
+      .home-header { top: 4rem; }
+      .home-title { font-size: 4.5rem; }
+      .home-subtitle { font-size: 1.25rem; line-height: 1.75rem; }
+      .home-cta-wrap { bottom: 2.25rem; }
+      .curiosity-btn { font-size: 0.875rem; }
+      .romantic-subtitle { font-size: 1.5rem; }
+    }
   </style>
 </head>
-<body class="relative w-full h-full">
+<body>
 
   <!-- Shared Top-Right Minimal Controls -->
-  <div class="fixed top-4 right-4 z-50 flex items-center gap-2">
-    <button id="audioBtn" type="button" aria-label="Müziği Aç veya Kapat" class="glass-panel rounded-full h-10 px-3.5 flex items-center gap-1.5 text-xs text-white/90 hover:bg-white/15 transition-colors shadow-lg">
-      <i id="audioIcon" data-lucide="music" class="w-4 h-4"></i>
-      <span id="audioLabel" class="text-[11px] font-medium">Müzik</span>
+  <div class="top-controls">
+    <button id="audioBtn" type="button" aria-label="Müziği Aç veya Kapat" class="glass-panel audio-btn">
+      <svg id="audioIconMusic" class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle>
+      </svg>
+      <svg id="audioIconPlaying" class="icon-sm hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"></path>
+        <path d="M16 9a5 5 0 0 1 0 6"></path><path d="M19.364 18.364a9 9 0 0 0 0-12.728"></path>
+      </svg>
+      <span id="audioLabel" class="audio-label">Müzik</span>
     </button>
-    <button id="atmosphereBtn" type="button" aria-label="Gökyüzünü Değiştir" class="glass-panel rounded-full w-10 h-10 flex items-center justify-center text-white/90 hover:bg-white/15 transition-colors shadow-lg">
-      <i data-lucide="moon-star" class="w-4 h-4"></i>
+    <button id="atmosphereBtn" type="button" aria-label="Gökyüzünü Değiştir" class="glass-panel icon-btn">
+      <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9"></path>
+        <path d="M20 3v4"></path><path d="M22 5h-4"></path>
+      </svg>
     </button>
   </div>
 
   <!-- ==================== PAGE 1: ANASAYFA (AY IŞIĞI ÇİÇEK BAHÇESİ) ==================== -->
-  <section id="homePage" class="page-layer page-active z-10">
+  <section id="homePage" class="page-layer page-home page-active">
     <canvas id="gardenCanvas" class="cursor-pointer"></canvas>
 
     <!-- Gentle Interactive Hint -->
-    <div class="fixed top-14 sm:top-16 inset-x-0 mx-auto z-10 text-center px-5 max-w-2xl w-full pointer-events-none">
-      <h1 class="font-calligraphy text-5xl sm:text-7xl text-[#fff4f7] font-normal tracking-wide leading-tight drop-shadow-[0_4px_22px_rgba(255,220,235,0.4)]">
+    <div class="home-header">
+      <h1 class="font-calligraphy home-title">
         Sana bir bahçe diktim
       </h1>
-      <p class="font-serif-romantic italic text-base sm:text-xl text-[#f3dce2]/90 tracking-wide mt-1.5 drop-shadow-[0_2px_14px_rgba(0,0,0,0.65)]">
+      <p class="font-serif-romantic home-subtitle">
         Ekrana dokun. Her dokunduğun yerde yeni bir çiçek açsın.
       </p>
     </div>
 
     <!-- Single Glowing Bottom CTA -->
-    <div class="fixed bottom-7 sm:bottom-9 inset-x-0 mx-auto z-20 px-4 flex justify-center pointer-events-none">
-      <button id="curiosityBtn" type="button" class="pointer-events-auto curiosity-btn rounded-full px-6 py-3 text-xs sm:text-sm font-medium flex items-center gap-2">
-        <i data-lucide="sparkles" class="w-4 h-4 text-amber-600"></i>
+    <div class="home-cta-wrap">
+      <button id="curiosityBtn" type="button" class="curiosity-btn">
+        <svg class="icon-sm icon-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"></path>
+          <path d="M20 3v4"></path><path d="M22 5h-4"></path><path d="M4 17v2"></path><path d="M5 18H3"></path>
+        </svg>
         <span>Merak ediyorsan buraya tıkla</span>
       </button>
     </div>
   </section>
 
   <!-- ==================== PAGE 2: SÜRPRİZ YILDIZ PATLAMASI & KALP SAYFASI ==================== -->
-  <section id="surprisePage" class="page-layer page-hidden z-20">
+  <section id="surprisePage" class="page-layer page-surprise page-hidden">
     <canvas id="surpriseCanvas" class="cursor-pointer"></canvas>
 
     <!-- Ornate Calligraphic Message + Romantic Subtitle (Revealed After Heart Forms) -->
-    <div class="fixed inset-0 z-10 flex flex-col items-center justify-center px-5 text-center pointer-events-none">
-      <div id="ornateDividerTop" class="w-24 h-px bg-gradient-to-r from-transparent via-amber-200/85 to-transparent mb-4 opacity-0 transition-opacity duration-1000"></div>
+    <div class="surprise-overlay">
+      <div id="ornateDividerTop" class="ornate-divider ornate-divider-top"></div>
 
-      <h1 id="ornateMessage" class="font-calligraphy ornate-text max-w-3xl" aria-label="Seni Seviyorum Birtanemm"></h1>
+      <h1 id="ornateMessage" class="font-calligraphy ornate-text" aria-label="Seni Seviyorum Birtanemm"></h1>
 
-      <div id="ornateDividerBot" class="w-32 h-px bg-gradient-to-r from-transparent via-amber-200/85 to-transparent my-4 opacity-0 transition-opacity duration-1000"></div>
+      <div id="ornateDividerBot" class="ornate-divider ornate-divider-bot"></div>
 
-      <p id="romanticSubtitle" class="romantic-subtitle font-serif-romantic italic text-lg sm:text-2xl text-amber-100/95 max-w-lg leading-relaxed px-2">
+      <p id="romanticSubtitle" class="romantic-subtitle font-serif-romantic">
         Gökyüzündeki tüm yıldızlar bir araya gelse de, senin ışıltın hepsinden daha parlak Ayşe'm...
       </p>
     </div>
 
     <!-- Minimal Bottom Controls on Surprise Page -->
-    <div id="surpriseControls" class="fixed bottom-7 inset-x-0 mx-auto z-20 flex items-center justify-center gap-2.5 px-4 opacity-0 transition-opacity duration-1000 pointer-events-none">
-      <button id="backHomeBtn" type="button" class="pointer-events-auto glass-panel rounded-full px-4 py-2 text-xs text-white/90 hover:bg-white/15 flex items-center gap-1.5 transition-colors shadow-lg">
-        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+    <div id="surpriseControls" class="surprise-controls pointer-events-none">
+      <button id="backHomeBtn" type="button" class="glass-panel surprise-btn">
+        <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path>
+        </svg>
         <span>Bahçeye Dön</span>
       </button>
-      <button id="replaySurpriseBtn" type="button" class="pointer-events-auto glass-panel rounded-full px-4 py-2 text-xs text-amber-100 hover:bg-white/15 flex items-center gap-1.5 transition-colors shadow-lg">
-        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+      <button id="replaySurpriseBtn" type="button" class="glass-panel surprise-btn surprise-btn-amber">
+        <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"></path>
+          <path d="M20 3v4"></path><path d="M22 5h-4"></path><path d="M4 17v2"></path><path d="M5 18H3"></path>
+        </svg>
         <span>Tekrar İzle</span>
       </button>
     </div>
   </section>
 
   <!-- ==================== GLOBAL VIVID STARBURST EXPLOSION CANVAS ==================== -->
-  <canvas id="burstCanvas" class="fixed inset-0 z-40 pointer-events-none"></canvas>
+  <canvas id="burstCanvas" class="burst-layer"></canvas>
 
   <!-- Minimal Toast -->
-  <div id="toast" class="fixed top-16 right-4 z-50 hidden glass-panel rounded-full px-3.5 py-1.5 text-[11px] text-white/95 shadow-lg"></div>
+  <div id="toast" class="toast-pill hidden glass-panel"></div>
 
   <script>
     // ==================== NEW RICH ATMOSPHERES ====================
@@ -241,15 +453,199 @@
       audioOn: false
     };
 
-    let W = 0, H = 0, DPR = 1;
+    let W = 0, H = 0, DPR = 1, isMobile = false;
     let time = 0;
 
     const gardenCanvas = document.getElementById('gardenCanvas');
-    const gCtx = gardenCanvas.getContext('2d');
+    const gCtx = gardenCanvas.getContext('2d', { alpha: false });
     const surpriseCanvas = document.getElementById('surpriseCanvas');
-    const sCtx = surpriseCanvas.getContext('2d');
+    const sCtx = surpriseCanvas.getContext('2d', { alpha: false });
     const burstCanvas = document.getElementById('burstCanvas');
     const bCtx = burstCanvas.getContext('2d');
+
+    // Static background caches & reusable gradients
+    const gardenBgCache = document.createElement('canvas');
+    const gardenBgCtx = gardenBgCache.getContext('2d', { alpha: false });
+    const surpriseBgCache = document.createElement('canvas');
+    const surpriseBgCtx = surpriseBgCache.getContext('2d', { alpha: false });
+    let sharedStemGrad = null;
+    let unitLeafGrad = null;
+
+    // Pre-rendered particle & nebula sprites (eliminates per-frame createRadialGradient & shadowBlur)
+    const SPRITES = {};
+
+    function createRadialSprite(size, stops) {
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext('2d');
+      const half = size * 0.5;
+      const g = ctx.createRadialGradient(half, half, 0, half, half, half);
+      for (let i = 0; i < stops.length; i++) {
+        g.addColorStop(stops[i][0], stops[i][1]);
+      }
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, size, size);
+      return c;
+    }
+
+    function createMiniStarSprite(size) {
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext('2d');
+      const half = size * 0.5;
+      const outerR = size * 0.30;
+      const innerR = outerR * 0.43;
+
+      // Soft golden halo baked in
+      const halo = ctx.createRadialGradient(half, half, 0, half, half, half);
+      halo.addColorStop(0, 'rgba(255, 250, 195, 0.85)');
+      halo.addColorStop(0.45, 'rgba(255, 224, 90, 0.38)');
+      halo.addColorStop(1, 'rgba(255, 200, 50, 0)');
+      ctx.fillStyle = halo;
+      ctx.fillRect(0, 0, size, size);
+
+      // Crisp 5-pointed star
+      ctx.fillStyle = '#FFF7B8';
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const rad = i % 2 === 0 ? outerR : innerR;
+        const ang = (i * Math.PI) / 5 - Math.PI / 2;
+        const px = half + Math.cos(ang) * rad;
+        const py = half + Math.sin(ang) * rad;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      return c;
+    }
+
+    function initSprites() {
+      SPRITES.glowWarm = createRadialSprite(48, [
+        [0, 'rgba(255, 250, 224, 1)'],
+        [0.45, 'rgba(255, 240, 185, 0.45)'],
+        [1, 'rgba(255, 220, 120, 0)']
+      ]);
+      SPRITES.glowRose = createRadialSprite(48, [
+        [0, 'rgba(255, 190, 210, 1)'],
+        [0.45, 'rgba(255, 145, 185, 0.45)'],
+        [1, 'rgba(255, 110, 160, 0)']
+      ]);
+      SPRITES.glowGoldStrong = createRadialSprite(64, [
+        [0, 'rgba(255, 252, 200, 1)'],
+        [0.4, 'rgba(255, 215, 70, 0.72)'],
+        [1, 'rgba(255, 180, 30, 0)']
+      ]);
+      SPRITES.glowHeartGold = createRadialSprite(48, [
+        [0, 'rgba(255, 248, 185, 0.95)'],
+        [0.5, 'rgba(255, 205, 80, 0.55)'],
+        [1, 'rgba(255, 190, 50, 0)']
+      ]);
+      SPRITES.glowHeartRose = createRadialSprite(48, [
+        [0, 'rgba(255, 215, 232, 0.92)'],
+        [0.5, 'rgba(255, 110, 162, 0.52)'],
+        [1, 'rgba(255, 90, 145, 0)']
+      ]);
+      SPRITES.sparkGold = createRadialSprite(48, [
+        [0, 'rgba(255, 246, 170, 1)'],
+        [0.5, 'rgba(255, 220, 110, 0.45)'],
+        [1, 'rgba(255, 200, 70, 0)']
+      ]);
+      SPRITES.sparkWhite = createRadialSprite(48, [
+        [0, 'rgba(255, 255, 255, 1)'],
+        [0.5, 'rgba(255, 235, 170, 0.42)'],
+        [1, 'rgba(255, 200, 70, 0)']
+      ]);
+      SPRITES.miniStar = createMiniStarSprite(64);
+      SPRITES.nebulaGold = createRadialSprite(160, [
+        [0, 'rgba(255, 198, 95, 0.16)'],
+        [1, 'rgba(0, 0, 0, 0)']
+      ]);
+      SPRITES.nebulaMagenta = createRadialSprite(160, [
+        [0, 'rgba(255, 95, 155, 0.17)'],
+        [1, 'rgba(0, 0, 0, 0)']
+      ]);
+
+      unitLeafGrad = gCtx.createLinearGradient(0, 0, 1, 0);
+      unitLeafGrad.addColorStop(0, '#1e3d2f');
+      unitLeafGrad.addColorStop(0.6, '#396b52');
+      unitLeafGrad.addColorStop(1, '#6fa086');
+    }
+
+    function rebuildAtmosphereAssets() {
+      const atm = ATMOSPHERES[appState.atmosphereIdx];
+
+      // Aurora sprites for current atmosphere
+      SPRITES.aurora1 = createRadialSprite(160, [
+        [0, atm.aurora1],
+        [1, 'rgba(0, 0, 0, 0)']
+      ]);
+      SPRITES.aurora2 = createRadialSprite(160, [
+        [0, atm.aurora2],
+        [1, 'rgba(0, 0, 0, 0)']
+      ]);
+
+      // Bake static garden background (sky + moon halo + crescent moon + bottom mist)
+      gardenBgCache.width = Math.max(1, Math.floor(W * DPR));
+      gardenBgCache.height = Math.max(1, Math.floor(H * DPR));
+      gardenBgCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+      const skyGrad = gardenBgCtx.createLinearGradient(0, 0, 0, H);
+      skyGrad.addColorStop(0, atm.skyTop);
+      skyGrad.addColorStop(0.45, atm.skyMid);
+      skyGrad.addColorStop(0.78, atm.skyLow);
+      skyGrad.addColorStop(1, atm.skyBot);
+      gardenBgCtx.fillStyle = skyGrad;
+      gardenBgCtx.fillRect(0, 0, W, H);
+
+      const mx = W * 0.16;
+      const my = H * 0.16;
+      const haloR = Math.min(W, H) * 0.34;
+      const moonHalo = gardenBgCtx.createRadialGradient(mx, my, 6, mx, my, haloR);
+      moonHalo.addColorStop(0, atm.moonGlow);
+      moonHalo.addColorStop(0.35, 'rgba(220, 240, 255, 0.06)');
+      moonHalo.addColorStop(1, 'rgba(0,0,0,0)');
+      gardenBgCtx.fillStyle = moonHalo;
+      gardenBgCtx.fillRect(mx - haloR, my - haloR, haloR * 2, haloR * 2);
+
+      // Seamless Glowing Crescent Moon baked ONCE with full glow
+      gardenBgCtx.save();
+      gardenBgCtx.translate(mx, my);
+      gardenBgCtx.rotate(-0.32);
+      const mr = W < 600 ? 16 : 22;
+      gardenBgCtx.fillStyle = 'rgba(255, 252, 236, 0.95)';
+      gardenBgCtx.shadowColor = 'rgba(255, 246, 200, 0.78)';
+      gardenBgCtx.shadowBlur = 22;
+      gardenBgCtx.beginPath();
+      gardenBgCtx.arc(0, 0, mr, 0.35 * Math.PI, 1.65 * Math.PI, false);
+      gardenBgCtx.quadraticCurveTo(-mr * 0.25, 0, Math.cos(0.35 * Math.PI) * mr, Math.sin(0.35 * Math.PI) * mr);
+      gardenBgCtx.closePath();
+      gardenBgCtx.fill();
+      gardenBgCtx.restore();
+
+      // Soft Mist Along Bottom Garden Horizon
+      const mist = gardenBgCtx.createLinearGradient(0, H * 0.78, 0, H);
+      mist.addColorStop(0, 'rgba(14, 38, 36, 0)');
+      mist.addColorStop(1, 'rgba(8, 22, 24, 0.72)');
+      gardenBgCtx.fillStyle = mist;
+      gardenBgCtx.fillRect(0, H * 0.78, W, H * 0.22);
+    }
+
+    function rebuildSurpriseBg() {
+      surpriseBgCache.width = Math.max(1, Math.floor(W * DPR));
+      surpriseBgCache.height = Math.max(1, Math.floor(H * DPR));
+      surpriseBgCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+      const bg = surpriseBgCtx.createRadialGradient(W * 0.5, H * 0.48, 20, W * 0.5, H * 0.5, Math.max(W, H) * 0.85);
+      bg.addColorStop(0, '#361134');
+      bg.addColorStop(0.38, '#1e0a2e');
+      bg.addColorStop(0.72, '#0d071f');
+      bg.addColorStop(1, '#05020e');
+      surpriseBgCtx.fillStyle = bg;
+      surpriseBgCtx.fillRect(0, 0, W, H);
+    }
 
     let pointerX = -999, pointerY = -999;
 
@@ -282,26 +678,62 @@
     const supernovaRays = [];
     let supernovaFlash = 0;
     let heroStar = null; // { x, y, age, dur, onExplode }
+    let burstDirty = false;
+
+    // Precomputed unit heart curve (140 steps)
+    const HEART_STEPS = 140;
+    const HEART_RING_UNIT = [];
+    for (let i = 0; i <= HEART_STEPS; i++) {
+      const t = (i / HEART_STEPS) * Math.PI * 2;
+      const sinT = Math.sin(t);
+      HEART_RING_UNIT.push({
+        hx: 16 * sinT * sinT * sinT,
+        hy: -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))
+      });
+    }
+
+    function disposeFlowerCache(f) {
+      if (f && f.cache && f.cache.canvas) {
+        f.cache.canvas.width = 0;
+        f.cache.canvas.height = 0;
+        f.cache = null;
+      }
+    }
+
+    function clearAllFlowerCaches() {
+      for (let i = 0; i < flowers.length; i++) {
+        disposeFlowerCache(flowers[i]);
+      }
+    }
 
     function resizeAll() {
-      DPR = Math.min(window.devicePixelRatio || 1, 2);
       W = window.innerWidth;
       H = window.innerHeight;
+      isMobile = W < 640;
+      DPR = isMobile ? Math.min(window.devicePixelRatio || 1, 1.25) : Math.min(window.devicePixelRatio || 1, 2);
 
       [gardenCanvas, surpriseCanvas, burstCanvas].forEach((c, idx) => {
-        c.width = Math.floor(W * DPR);
-        c.height = Math.floor(H * DPR);
+        c.width = Math.max(1, Math.floor(W * DPR));
+        c.height = Math.max(1, Math.floor(H * DPR));
         const context = idx === 0 ? gCtx : (idx === 1 ? sCtx : bCtx);
         context.setTransform(DPR, 0, 0, DPR, 0, 0);
       });
 
+      sharedStemGrad = gCtx.createLinearGradient(0, H, 0, H * 0.25);
+      sharedStemGrad.addColorStop(0, '#162d22');
+      sharedStemGrad.addColorStop(0.5, '#2d5742');
+      sharedStemGrad.addColorStop(1, '#68967c');
+
+      clearAllFlowerCaches();
+      rebuildAtmosphereAssets();
+      rebuildSurpriseBg();
       initHomeSky();
       initSurpriseSky();
     }
 
     function initHomeSky() {
       stars.length = 0;
-      const count = Math.min(150, Math.floor((W * H) / 6800));
+      const count = Math.min(isMobile ? 95 : 150, Math.floor((W * H) / 6800));
       for (let i = 0; i < count; i++) {
         stars.push({
           x: Math.random() * W,
@@ -315,7 +747,7 @@
 
     function initFireflies() {
       fireflies.length = 0;
-      const count = W < 600 ? 26 : 42;
+      const count = isMobile ? 22 : 42;
       for (let i = 0; i < count; i++) {
         fireflies.push({
           x: Math.random() * W,
@@ -331,7 +763,7 @@
 
     function initSurpriseSky() {
       sStars.length = 0;
-      const count = Math.min(180, Math.floor((W * H) / 5200));
+      const count = Math.min(isMobile ? 105 : 180, Math.floor((W * H) / 5200));
       for (let i = 0; i < count; i++) {
         sStars.push({
           x: Math.random() * W,
@@ -345,7 +777,8 @@
 
       // Diagonal Golden-Rose Milky Way Dust Band
       sMilkyWay.length = 0;
-      for (let i = 0; i < 120; i++) {
+      const mwCount = isMobile ? 65 : 120;
+      for (let i = 0; i < mwCount; i++) {
         const u = Math.random();
         const spread = (Math.random() - 0.5) * Math.min(W, H) * 0.35;
         sMilkyWay.push({
@@ -358,7 +791,7 @@
       }
 
       sPetals.length = 0;
-      const pCount = W < 600 ? 22 : 34;
+      const pCount = isMobile ? 18 : 34;
       for (let i = 0; i < pCount; i++) {
         sPetals.push({
           x: Math.random() * W,
@@ -376,30 +809,6 @@
     }
 
     // ==================== 5-POINTED YELLOW STAR → VIVID EXPLOSION ====================
-    function drawFivePointStar(ctx, x, y, outerR, innerR, rot, fill, glowColor, alpha = 1) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(rot);
-      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-      if (glowColor) {
-        ctx.shadowColor = glowColor;
-        ctx.shadowBlur = outerR * 0.85;
-      }
-      ctx.fillStyle = fill;
-      ctx.beginPath();
-      for (let i = 0; i < 10; i++) {
-        const rad = i % 2 === 0 ? outerR : innerR;
-        const ang = (i * Math.PI) / 5 - Math.PI / 2;
-        const px = Math.cos(ang) * rad;
-        const py = Math.sin(ang) * rad;
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-    }
-
     // Sculptural 3D-Faceted Celestial 5-Pointed Golden Star with Lens Flares & Tip Glints
     function drawCelestialFivePointStar(ctx, x, y, outerR, rot, alpha, chargeProg) {
       const innerR = outerR * 0.42;
@@ -411,19 +820,23 @@
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
       const spikeLen = outerR * (2.6 + chargeProg * 1.4);
-      [0, Math.PI / 2, Math.PI / 4, -Math.PI / 4].forEach((a, idx) => {
+      const angles = [0, Math.PI / 2, Math.PI / 4, -Math.PI / 4];
+      for (let idx = 0; idx < 4; idx++) {
+        const a = angles[idx];
         const len = idx < 2 ? spikeLen : spikeLen * 0.58;
-        const g = ctx.createLinearGradient(-Math.cos(a) * len, -Math.sin(a) * len, Math.cos(a) * len, Math.sin(a) * len);
+        const dx = Math.cos(a) * len;
+        const dy = Math.sin(a) * len;
+        const g = ctx.createLinearGradient(-dx, -dy, dx, dy);
         g.addColorStop(0, 'rgba(255, 240, 165, 0)');
         g.addColorStop(0.5, idx < 2 ? 'rgba(255, 252, 220, 0.82)' : 'rgba(255, 224, 120, 0.45)');
         g.addColorStop(1, 'rgba(255, 240, 165, 0)');
         ctx.strokeStyle = g;
         ctx.lineWidth = idx < 2 ? 2.4 : 1.3;
         ctx.beginPath();
-        ctx.moveTo(-Math.cos(a) * len, -Math.sin(a) * len);
-        ctx.lineTo(Math.cos(a) * len, Math.sin(a) * len);
+        ctx.moveTo(-dx, -dy);
+        ctx.lineTo(dx, dy);
         ctx.stroke();
-      });
+      }
 
       // Subtle Orbiting Golden Energy Ring
       ctx.strokeStyle = `rgba(255, 232, 145, ${(0.38 * alpha).toFixed(2)})`;
@@ -433,14 +846,12 @@
       ctx.stroke();
 
       // Spiral-inward golden sparkles charging into the star
+      ctx.fillStyle = 'rgba(255, 246, 185, 0.85)';
       for (let i = 0; i < 12; i++) {
         const ang = (i / 12) * Math.PI * 2 + chargeProg * 4.2;
         const dist = outerR * (2.3 - chargeProg * 1.55);
-        const sx = Math.cos(ang) * dist;
-        const sy = Math.sin(ang) * dist;
-        ctx.fillStyle = 'rgba(255, 246, 185, 0.85)';
         ctx.beginPath();
-        ctx.arc(sx, sy, 1.8 + (i % 2), 0, Math.PI * 2);
+        ctx.arc(Math.cos(ang) * dist, Math.sin(ang) * dist, 1.8 + (i % 2), 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();
@@ -448,8 +859,10 @@
       // 2. 10 Sculpted 3D Gold Crystal Facets (Alternating Lit Champagne Gold & Deep Honey Gold)
       ctx.save();
       ctx.rotate(rot);
-      ctx.shadowColor = 'rgba(255, 215, 75, 0.9)';
-      ctx.shadowBlur = outerR * 0.7;
+      if (!isMobile) {
+        ctx.shadowColor = 'rgba(255, 215, 75, 0.9)';
+        ctx.shadowBlur = outerR * 0.65;
+      }
 
       const pts = [];
       for (let i = 0; i < 10; i++) {
@@ -493,26 +906,15 @@
       ctx.closePath();
       ctx.stroke();
 
-      // Inner crystal center glow
-      const core = ctx.createRadialGradient(0, 0, 1, 0, 0, innerR * 1.15);
-      core.addColorStop(0, 'rgba(255, 255, 250, 0.98)');
-      core.addColorStop(0.5, 'rgba(255, 242, 165, 0.55)');
-      core.addColorStop(1, 'rgba(255, 220, 90, 0)');
-      ctx.fillStyle = core;
-      ctx.beginPath();
-      ctx.arc(0, 0, innerR * 1.15, 0, Math.PI * 2);
-      ctx.fill();
+      // Inner crystal center glow (using cached warm glow sprite)
+      const coreR = innerR * 1.15;
+      ctx.drawImage(SPRITES.glowWarm, -coreR, -coreR, coreR * 2, coreR * 2);
 
-      // Specular glints at each of the 5 star tips
+      // Specular glints at each of the 5 star tips (using cached spark sprite)
+      const tipR = outerR * 0.22;
       for (let i = 0; i < 10; i += 2) {
         const tp = pts[i];
-        const tg = ctx.createRadialGradient(tp.x, tp.y, 0.5, tp.x, tp.y, outerR * 0.22);
-        tg.addColorStop(0, 'rgba(255, 255, 245, 0.95)');
-        tg.addColorStop(1, 'rgba(255, 230, 120, 0)');
-        ctx.fillStyle = tg;
-        ctx.beginPath();
-        ctx.arc(tp.x, tp.y, outerR * 0.22, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.drawImage(SPRITES.sparkWhite, tp.x - tipR, tp.y - tipR, tipR * 2, tipR * 2);
       }
 
       ctx.restore();
@@ -537,13 +939,14 @@
       supernovaRings.push({ x: originX, y: originY, r: 5,  maxR: Math.max(W, H) * 0.74, alpha: 0.95, speed: 490, color: '255, 210, 75' });
       supernovaRings.push({ x: originX, y: originY, r: 2,  maxR: Math.max(W, H) * 0.50, alpha: 0.9,  speed: 310, color: '255, 170, 205' });
 
-      // 18 blazing radial starburst light rays
+      // Blazing radial starburst light rays
       supernovaRays.length = 0;
-      for (let i = 0; i < 18; i++) {
+      const rayCount = isMobile ? 12 : 18;
+      for (let i = 0; i < rayCount; i++) {
         supernovaRays.push({
           x: originX,
           y: originY,
-          angle: (i / 18) * Math.PI * 2 + (Math.random() - 0.5) * 0.14,
+          angle: (i / rayCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.14,
           len: Math.max(W, H) * (0.30 + Math.random() * 0.42),
           width: 2.2 + Math.random() * 4.8,
           life: 0,
@@ -551,12 +954,11 @@
         });
       }
 
-      // 280+ vivid yellow/gold trailing sparks + mini 5-pointed yellow stars!
-      const total = W < 600 ? 200 : 285;
-      const palette = ['#FFFDE7', '#FFF176', '#FFD54F', '#FFC107', '#FFE57F', '#FFB84D'];
+      // Vivid yellow/gold trailing sparks + mini 5-pointed yellow stars
+      const total = isMobile ? 110 : 250;
       for (let i = 0; i < total; i++) {
         const ang = Math.random() * Math.PI * 2;
-        const speed = 105 + Math.pow(Math.random(), 0.72) * (W < 600 ? 560 : 820);
+        const speed = 105 + Math.pow(Math.random(), 0.72) * (isMobile ? 540 : 820);
         supernovaParticles.push({
           x: originX,
           y: originY,
@@ -569,20 +971,31 @@
           vrot: (Math.random() - 0.5) * 5,
           life: 0,
           maxLife: 1.7 + Math.random() * 2.1,
-          color: palette[Math.floor(Math.random() * palette.length)],
           twinklePhase: Math.random() * Math.PI * 2,
           isStar: Math.random() < 0.36
         });
       }
     }
 
-    function drawFourPointStar(ctx, x, y, r, color, alpha, rot = 0) {
-      drawFivePointStar(ctx, x, y, r * 2.1, r * 0.9, rot, color, 'rgba(255, 224, 90, 0.85)', alpha);
-    }
-
     function renderStarburstOverlay(dt) {
+      const hasWork = Boolean(
+        heroStar ||
+        supernovaFlash > 0.005 ||
+        supernovaRings.length > 0 ||
+        supernovaParticles.length > 0 ||
+        supernovaRays.length > 0
+      );
+
+      if (!hasWork) {
+        if (burstDirty) {
+          bCtx.clearRect(0, 0, W, H);
+          burstDirty = false;
+        }
+        return;
+      }
+
+      burstDirty = true;
       bCtx.clearRect(0, 0, W, H);
-      if (!heroStar && supernovaFlash <= 0.005 && supernovaRings.length === 0 && supernovaParticles.length === 0 && supernovaRays.length === 0) return;
 
       // Phase 1: Glowing 5-Pointed Yellow Star Appears, Swells & Charges Before Exploding
       if (heroStar) {
@@ -590,24 +1003,19 @@
         const p = Math.min(1, heroStar.age / heroStar.dur);
         const ease = easeOutCubic(Math.min(1, p * 1.25));
         const pulse = p > 0.65 ? (1 + Math.sin((p - 0.65) * 48) * 0.09) : 1;
-        const baseR = (W < 600 ? 44 : 58) * ease * pulse * (1 + Math.max(0, p - 0.7) * 0.55);
+        const baseR = (isMobile ? 44 : 58) * ease * pulse * (1 + Math.max(0, p - 0.7) * 0.55);
         const rot = -0.25 + p * 0.75;
 
-        // Soft ambient golden halo behind the 5-pointed star
+        // Soft ambient golden halo behind the 5-pointed star (cached sprite)
         const auraR = baseR * 3.6;
-        const aura = bCtx.createRadialGradient(heroStar.x, heroStar.y, 4, heroStar.x, heroStar.y, auraR);
-        aura.addColorStop(0, `rgba(255, 245, 165, ${(0.75 * ease).toFixed(2)})`);
-        aura.addColorStop(0.4, `rgba(255, 208, 65, ${(0.35 * ease).toFixed(2)})`);
-        aura.addColorStop(1, 'rgba(255, 190, 40, 0)');
-        bCtx.fillStyle = aura;
-        bCtx.beginPath();
-        bCtx.arc(heroStar.x, heroStar.y, auraR, 0, Math.PI * 2);
-        bCtx.fill();
+        bCtx.save();
+        bCtx.globalAlpha = 0.78 * ease;
+        bCtx.drawImage(SPRITES.glowGoldStrong, heroStar.x - auraR, heroStar.y - auraR, auraR * 2, auraR * 2);
+        bCtx.restore();
 
         // Sculptural 3D-Faceted Celestial 5-Pointed Golden Star
         drawCelestialFivePointStar(bCtx, heroStar.x, heroStar.y, baseR * 1.15, rot, ease, p);
 
-        // Trigger the massive explosion right when charge finishes!
         if (heroStar.age >= heroStar.dur) {
           const sx = heroStar.x;
           const sy = heroStar.y;
@@ -621,16 +1029,12 @@
       bCtx.save();
       bCtx.globalCompositeOperation = 'lighter';
 
-      // Blazing Core Supernova Flash
+      // Blazing Core Supernova Flash (cached sprite scaled)
       if (supernovaFlash > 0.005) {
         const flashR = Math.max(W, H) * (0.72 + (1 - supernovaFlash) * 0.45);
-        const fg = bCtx.createRadialGradient(W * 0.5, H * 0.5, 4, W * 0.5, H * 0.5, flashR);
-        fg.addColorStop(0, `rgba(255, 255, 235, ${supernovaFlash.toFixed(2)})`);
-        fg.addColorStop(0.22, `rgba(255, 230, 115, ${(supernovaFlash * 0.78).toFixed(2)})`);
-        fg.addColorStop(0.55, `rgba(255, 185, 65, ${(supernovaFlash * 0.32).toFixed(2)})`);
-        fg.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        bCtx.fillStyle = fg;
-        bCtx.fillRect(0, 0, W, H);
+        bCtx.globalAlpha = Math.min(1, supernovaFlash);
+        bCtx.drawImage(SPRITES.glowGoldStrong, W * 0.5 - flashR, H * 0.5 - flashR, flashR * 2, flashR * 2);
+        bCtx.globalAlpha = 1;
         supernovaFlash *= Math.pow(0.055, dt);
       }
 
@@ -657,19 +1061,21 @@
       }
 
       // Expanding Shockwave Rings
+      bCtx.lineWidth = 2.8;
       for (let i = supernovaRings.length - 1; i >= 0; i--) {
         const rg = supernovaRings[i];
         rg.r += rg.speed * dt;
         rg.alpha -= dt * 1.1;
         if (rg.alpha <= 0 || rg.r >= rg.maxR) { supernovaRings.splice(i, 1); continue; }
         bCtx.strokeStyle = `rgba(${rg.color}, ${rg.alpha.toFixed(2)})`;
-        bCtx.lineWidth = 2.8;
         bCtx.beginPath();
         bCtx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
         bCtx.stroke();
       }
 
-      // Scattering Vivid Yellow/Golden Small Lights with Comet Trails
+      // Scattering Vivid Yellow/Golden Small Lights with Comet Trails (Sprite-accelerated)
+      const drag = Math.pow(0.14, dt);
+      bCtx.strokeStyle = 'rgba(255, 232, 125, 0.75)';
       for (let i = supernovaParticles.length - 1; i >= 0; i--) {
         const p = supernovaParticles[i];
         p.life += dt;
@@ -678,18 +1084,18 @@
         p.py = p.y;
         p.x += p.vx * dt;
         p.y += p.vy * dt;
-        p.vx *= Math.pow(0.14, dt);
-        p.vy *= Math.pow(0.14, dt);
-        p.vy += 14 * dt;
+        p.vx *= drag;
+        p.vy = p.vy * drag + 14 * dt;
 
         const fade = Math.pow(1 - p.life / p.maxLife, 1.25);
         const tw = 0.55 + 0.45 * Math.sin(time * 14 + p.twinklePhase);
         const a = fade * tw;
+        if (a <= 0.01) continue;
 
-        // Luminous comet streak while moving fast
-        const spd = Math.hypot(p.x - p.px, p.y - p.py);
-        if (spd > 1.2) {
-          bCtx.strokeStyle = `rgba(255, 232, 125, ${(a * 0.75).toFixed(2)})`;
+        const dx = p.x - p.px;
+        const dy = p.y - p.py;
+        if (dx * dx + dy * dy > 1.44) {
+          bCtx.globalAlpha = a * 0.75;
           bCtx.lineWidth = p.r * 0.85;
           bCtx.beginPath();
           bCtx.moveTo(p.px, p.py);
@@ -697,18 +1103,18 @@
           bCtx.stroke();
         }
 
+        bCtx.globalAlpha = a;
         if (p.isStar) {
-          p.rot = (p.rot || 0) + (p.vrot || 2) * dt;
-          drawFourPointStar(bCtx, p.x, p.y, p.r, p.color, a, p.rot);
+          p.rot += p.vrot * dt;
+          const sz = p.r * 7.2;
+          bCtx.save();
+          bCtx.translate(p.x, p.y);
+          bCtx.rotate(p.rot);
+          bCtx.drawImage(SPRITES.miniStar, -sz * 0.5, -sz * 0.5, sz, sz);
+          bCtx.restore();
         } else {
-          const glow = bCtx.createRadialGradient(p.x, p.y, 0.2, p.x, p.y, p.r * 3.8);
-          glow.addColorStop(0, `rgba(255, 252, 200, ${a.toFixed(2)})`);
-          glow.addColorStop(0.4, `rgba(255, 215, 70, ${(a * 0.72).toFixed(2)})`);
-          glow.addColorStop(1, 'rgba(255, 180, 30, 0)');
-          bCtx.fillStyle = glow;
-          bCtx.beginPath();
-          bCtx.arc(p.x, p.y, p.r * 3.8, 0, Math.PI * 2);
-          bCtx.fill();
+          const rad = p.r * 3.8;
+          bCtx.drawImage(SPRITES.glowGoldStrong, p.x - rad, p.y - rad, rad * 2, rad * 2);
         }
       }
 
@@ -716,31 +1122,24 @@
     }
 
     // ==================== LUMINOUS FORMING HEART (PAGE 2) ====================
-    function heartXY(t, scale) {
-      const hx = 16 * Math.pow(Math.sin(t), 3);
-      const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
-      return { x: W * 0.5 + hx * scale, y: H * 0.49 + hy * scale };
-    }
-
     function initFormingHeart() {
       heartParticles.length = 0;
       heartDrawProgress = 0;
       heartActive = true;
 
-      const scale = Math.min(W, H) * (W < 600 ? 0.024 : 0.023);
-      const count = W < 600 ? 90 : 130;
+      const count = isMobile ? 72 : 125;
       for (let i = 0; i < count; i++) {
         const t = (i / count) * Math.PI * 2;
-        const target = heartXY(t, scale);
-        // Start scattered outward from the starburst, then swirl smoothly into the heart shape!
+        const sinT = Math.sin(t);
+        const hx = 16 * sinT * sinT * sinT;
+        const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
         const scatterAng = Math.random() * Math.PI * 2;
         const scatterDist = Math.max(W, H) * (0.28 + Math.random() * 0.35);
         heartParticles.push({
-          t,
+          hx,
+          hy,
           sx: W * 0.5 + Math.cos(scatterAng) * scatterDist,
           sy: H * 0.5 + Math.sin(scatterAng) * scatterDist,
-          x: target.x,
-          y: target.y,
           r: 1.5 + Math.random() * 2.4,
           phase: Math.random() * Math.PI * 2,
           gold: i % 3 === 0
@@ -760,8 +1159,9 @@
     }
 
     function spawnBurst(x, y, crimson = false, count = 16) {
-      for (let i = 0; i < count; i++) {
-        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+      const actualCount = isMobile ? Math.ceil(count * 0.7) : count;
+      for (let i = 0; i < actualCount; i++) {
+        const ang = (Math.PI * 2 * i) / actualCount + (Math.random() - 0.5) * 0.4;
         const spd = 25 + Math.random() * 85;
         sparkParticles.push({
           x, y,
@@ -800,12 +1200,12 @@
     }
 
     function createFlower(targetX, targetY, type, delaySec = 0, scaleOverride = null, variant = null) {
-      const isMobile = W < 600;
-      const baseScale = isMobile ? 0.78 : 1.0;
-      const baseX = targetX + (Math.random() - 0.5) * (isMobile ? 42 : 70);
+      const small = W < 600;
+      const baseScale = small ? 0.78 : 1.0;
+      const baseX = targetX + (Math.random() - 0.5) * (small ? 42 : 70);
       const baseY = H + 14;
       const clampedY = Math.max(H * 0.28, Math.min(H * 0.76, targetY));
-      const ctrlX = (baseX + targetX) * 0.5 + (Math.random() - 0.5) * (isMobile ? 55 : 90);
+      const ctrlX = (baseX + targetX) * 0.5 + (Math.random() - 0.5) * (small ? 55 : 90);
       const ctrlY = (baseY + clampedY) * 0.52;
       const sizeScale = (scaleOverride || (0.95 + Math.random() * 0.38)) * baseScale;
 
@@ -830,14 +1230,15 @@
         swayPhase: Math.random() * Math.PI * 2,
         swaySpeed: 0.85 + Math.random() * 0.45,
         rotOffset: Math.random() * Math.PI * 2,
-        leaves, sparked: false
+        leaves, sparked: false, cache: null
       };
     }
 
     function createGypsoCluster(x, heightRatio, delaySec) {
       const tipY = H * heightRatio;
       const buds = [];
-      for (let i = 0; i < 10; i++) {
+      const budCount = isMobile ? 8 : 10;
+      for (let i = 0; i < budCount; i++) {
         const ang = -Math.PI * 0.85 + Math.random() * Math.PI * 0.7;
         const dist = 12 + Math.random() * (W < 600 ? 30 : 44);
         buds.push({
@@ -858,6 +1259,7 @@
     }
 
     function initBouquetChoreography() {
+      clearAllFlowerCaches();
       flowers.length = 0;
       gypsoStems.length = 0;
       const cx = W * 0.5;
@@ -892,32 +1294,41 @@
       return inv * inv * p0 + 2 * inv * t * p1 + t * t * p2;
     }
 
+    // Exact quadratic Bezier sub-curve [0..t] via de Casteljau (1 native curve call instead of 18 segments)
+    function strokePartialQuadBezier(ctx, x0, y0, x1, y1, x2, y2, t) {
+      const qx = x0 + (x1 - x0) * t;
+      const qy = y0 + (y1 - y0) * t;
+      const ex = quadBezier(x0, x1, x2, t);
+      const ey = quadBezier(y0, y1, y2, t);
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.quadraticCurveTo(qx, qy, ex, ey);
+      ctx.stroke();
+    }
+
     function drawLeaf(ctx, x, y, angle, size, openProg) {
       if (openProg <= 0.01) return;
       const s = size * openProg;
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(angle);
-      const grad = ctx.createLinearGradient(0, 0, s, 0);
-      grad.addColorStop(0, '#1e3d2f');
-      grad.addColorStop(0.6, '#396b52');
-      grad.addColorStop(1, '#6fa086');
-      ctx.fillStyle = grad;
+      ctx.scale(s, s);
+      ctx.fillStyle = unitLeafGrad;
       ctx.beginPath();
       ctx.moveTo(0, 0);
-      ctx.bezierCurveTo(s * 0.35, -s * 0.42, s * 0.78, -s * 0.25, s, 0);
-      ctx.bezierCurveTo(s * 0.78, s * 0.25, s * 0.35, s * 0.42, 0, 0);
+      ctx.bezierCurveTo(0.35, -0.42, 0.78, -0.25, 1, 0);
+      ctx.bezierCurveTo(0.78, 0.25, 0.35, 0.42, 0, 0);
       ctx.fill();
       ctx.strokeStyle = 'rgba(215, 240, 224, 0.28)';
-      ctx.lineWidth = 0.8;
+      ctx.lineWidth = 0.8 / s;
       ctx.beginPath();
-      ctx.moveTo(2, 0);
-      ctx.lineTo(s * 0.85, 0);
+      ctx.moveTo(2 / s, 0);
+      ctx.lineTo(0.85, 0);
       ctx.stroke();
       ctx.restore();
     }
 
-    function drawRose(ctx, x, y, scale, bloom, rotOffset, isRed = false) {
+    function drawRose(ctx, x, y, scale, bloom, rotOffset, isRed = false, useShadow = !isMobile) {
       if (bloom <= 0.01) return;
       ctx.save();
       ctx.translate(x, y);
@@ -970,15 +1381,17 @@
         }
 
         ctx.fillStyle = grad;
-        ctx.shadowColor = isRed ? 'rgba(35, 2, 10, 0.35)' : 'rgba(10, 18, 26, 0.24)';
-        ctx.shadowBlur = 5;
+        if (useShadow) {
+          ctx.shadowColor = isRed ? 'rgba(35, 2, 10, 0.35)' : 'rgba(10, 18, 26, 0.24)';
+          ctx.shadowBlur = 5;
+        }
         ctx.beginPath();
         ctx.moveTo(0, pLen * 0.25);
         ctx.bezierCurveTo(-pWid, pLen * 0.05, -pWid * 1.05, -pLen * 0.85, 0, -pLen);
         ctx.bezierCurveTo(pWid * 1.05, -pLen * 0.85, pWid, pLen * 0.05, 0, pLen * 0.25);
         ctx.fill();
 
-        ctx.shadowBlur = 0;
+        if (useShadow) ctx.shadowBlur = 0;
         ctx.strokeStyle = isRed ? 'rgba(255, 175, 190, 0.35)' : 'rgba(255, 255, 255, 0.55)';
         ctx.lineWidth = 0.6;
         ctx.stroke();
@@ -987,7 +1400,7 @@
       ctx.restore();
     }
 
-    function drawTulip(ctx, x, y, scale, bloom, isRed = false) {
+    function drawTulip(ctx, x, y, scale, bloom, isRed = false, useShadow = !isMobile) {
       if (bloom <= 0.01) return;
       ctx.save();
       ctx.translate(x, y);
@@ -1021,14 +1434,16 @@
           g.addColorStop(1, '#ffffff');
         }
         ctx.fillStyle = g;
-        ctx.shadowColor = 'rgba(10, 14, 22, 0.22)';
-        ctx.shadowBlur = 5;
+        if (useShadow) {
+          ctx.shadowColor = 'rgba(10, 14, 22, 0.22)';
+          ctx.shadowBlur = 5;
+        }
         ctx.beginPath();
         ctx.moveTo(0, 4);
         ctx.bezierCurveTo(-pw, -ph * 0.15, -pw * 0.95, -ph * 0.88, 0, -ph);
         ctx.bezierCurveTo(pw * 0.95, -ph * 0.88, pw, -ph * 0.15, 0, 4);
         ctx.fill();
-        ctx.shadowBlur = 0;
+        if (useShadow) ctx.shadowBlur = 0;
         ctx.strokeStyle = isRed ? 'rgba(255, 195, 205, 0.32)' : 'rgba(255, 255, 255, 0.55)';
         ctx.lineWidth = 0.7;
         ctx.stroke();
@@ -1043,7 +1458,7 @@
       ctx.restore();
     }
 
-    function drawWhitePeony(ctx, x, y, scale, bloom, rotOffset) {
+    function drawWhitePeony(ctx, x, y, scale, bloom, rotOffset, useShadow = !isMobile) {
       if (bloom <= 0.01) return;
       ctx.save();
       ctx.translate(x, y);
@@ -1060,9 +1475,10 @@
         { count: 10, radius: 15, len: 23, wid: 18, delay: 0.22 },
         { count: 8,  radius: 8,  len: 17, wid: 14, delay: 0.42 }
       ];
-      rings.forEach((ring, rIdx) => {
+      for (let rIdx = 0; rIdx < rings.length; rIdx++) {
+        const ring = rings[rIdx];
         const pOpen = easeOutCubic((bloom - ring.delay) / (1 - ring.delay));
-        if (pOpen <= 0.01) return;
+        if (pOpen <= 0.01) continue;
         for (let i = 0; i < ring.count; i++) {
           const ang = (i / ring.count) * Math.PI * 2 + rotOffset + rIdx * 0.4;
           const len = ring.len * scale * pOpen;
@@ -1075,8 +1491,10 @@
           grad.addColorStop(0.55, 'rgba(252, 251, 249, 0.96)');
           grad.addColorStop(1, 'rgba(255, 255, 255, 0.98)');
           ctx.fillStyle = grad;
-          ctx.shadowColor = 'rgba(15, 20, 28, 0.18)';
-          ctx.shadowBlur = 4;
+          if (useShadow) {
+            ctx.shadowColor = 'rgba(15, 20, 28, 0.18)';
+            ctx.shadowBlur = 4;
+          }
           ctx.beginPath();
           ctx.moveTo(0, 4);
           ctx.bezierCurveTo(-wid, -len * 0.1, -wid * 0.95, -len * 0.95, -wid * 0.22, -len);
@@ -1085,14 +1503,14 @@
           ctx.fill();
           ctx.restore();
         }
-      });
+      }
 
       if (bloom > 0.55) {
         const cProg = easeOutCubic((bloom - 0.55) / 0.45);
+        ctx.fillStyle = 'rgba(252, 232, 168, 0.85)';
         for (let i = 0; i < 14; i++) {
           const a = (i / 14) * Math.PI * 2;
           const d = (3 + (i % 3) * 2.5) * scale * cProg;
-          ctx.fillStyle = 'rgba(252, 232, 168, 0.85)';
           ctx.beginPath();
           ctx.arc(Math.cos(a) * d, Math.sin(a) * d, 1.6 * scale, 0, Math.PI * 2);
           ctx.fill();
@@ -1101,7 +1519,7 @@
       ctx.restore();
     }
 
-    function drawWhiteLily(ctx, x, y, scale, bloom, rotOffset) {
+    function drawWhiteLily(ctx, x, y, scale, bloom, rotOffset, useShadow = !isMobile) {
       if (bloom <= 0.01) return;
       ctx.save();
       ctx.translate(x, y);
@@ -1125,8 +1543,10 @@
         grad.addColorStop(0.28, 'rgba(248, 252, 248, 0.97)');
         grad.addColorStop(1, 'rgba(255, 255, 255, 0.99)');
         ctx.fillStyle = grad;
-        ctx.shadowColor = 'rgba(8, 15, 22, 0.25)';
-        ctx.shadowBlur = 5;
+        if (useShadow) {
+          ctx.shadowColor = 'rgba(8, 15, 22, 0.25)';
+          ctx.shadowBlur = 5;
+        }
         ctx.beginPath();
         ctx.moveTo(0, 0);
         ctx.bezierCurveTo(-wid, -len * 0.28, -wid * 0.72, -len * 0.78, 0, -len);
@@ -1163,13 +1583,13 @@
       ctx.translate(x, y);
       const open = easeOutCubic(bloom);
       const count = 20;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
       for (let i = 0; i < count; i++) {
         const ang = (i / count) * Math.PI * 2 + rotOffset;
         const len = (28 + (i % 2) * 3) * scale * open;
         const wid = 4.6 * scale * open;
         ctx.save();
         ctx.rotate(ang);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
         ctx.beginPath();
         ctx.moveTo(0, -4 * scale);
         ctx.bezierCurveTo(-wid, -len * 0.35, -wid * 0.85, -len * 0.95, 0, -len);
@@ -1189,73 +1609,69 @@
       ctx.restore();
     }
 
+    // Offscreen sprite cache for fully bloomed flowers (turns 28-30 petal draws into 1 drawImage!)
+    function buildFlowerCache(f) {
+      const pad = f.type === 'tulip' ? 76 : 68;
+      const radius = Math.ceil(pad * f.scale);
+      const logicalW = radius * 2;
+      const logicalH = radius * 2;
+      const anchorX = radius;
+      const anchorY = f.type === 'tulip' ? radius + 16 * f.scale : radius;
+
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.ceil(logicalW * DPR));
+      c.height = Math.max(1, Math.ceil(logicalH * DPR));
+      const ctx = c.getContext('2d');
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+      if (f.type === 'rose') drawRose(ctx, anchorX, anchorY, f.scale, 1, f.rotOffset, false, !isMobile);
+      else if (f.type === 'redRose') drawRose(ctx, anchorX, anchorY, f.scale, 1, f.rotOffset, true, !isMobile);
+      else if (f.type === 'tulip') drawTulip(ctx, anchorX, anchorY, f.scale, 1, f.tulipRed, !isMobile);
+      else if (f.type === 'peony') drawWhitePeony(ctx, anchorX, anchorY, f.scale, 1, f.rotOffset, !isMobile);
+      else if (f.type === 'lily') drawWhiteLily(ctx, anchorX, anchorY, f.scale, 1, f.rotOffset, !isMobile);
+      else drawWhiteDaisy(ctx, anchorX, anchorY, f.scale, 1, f.rotOffset);
+
+      return { canvas: c, logicalW, logicalH, anchorX, anchorY };
+    }
+
     // ==================== PAGE 1 RENDER LOOP (NEW MOONLIT SKY) ====================
     let nextShootingStar = 2.4;
     function renderGarden(dt) {
       const atm = ATMOSPHERES[appState.atmosphereIdx];
 
-      // Multi-stop Rich Moonlit Botanical Sky
-      const skyGrad = gCtx.createLinearGradient(0, 0, 0, H);
-      skyGrad.addColorStop(0, atm.skyTop);
-      skyGrad.addColorStop(0.45, atm.skyMid);
-      skyGrad.addColorStop(0.78, atm.skyLow);
-      skyGrad.addColorStop(1, atm.skyBot);
-      gCtx.fillStyle = skyGrad;
-      gCtx.fillRect(0, 0, W, H);
+      // 1. Static Moonlit Sky + Crescent Moon + Horizon Mist (1 fast blit)
+      gCtx.drawImage(gardenBgCache, 0, 0, W, H);
 
-      // Soft Crescent / Full Moon Glow in Upper-Left Sky
-      const mx = W * 0.16;
-      const my = H * 0.16;
-      const moonHalo = gCtx.createRadialGradient(mx, my, 6, mx, my, Math.min(W, H) * 0.34);
-      moonHalo.addColorStop(0, atm.moonGlow);
-      moonHalo.addColorStop(0.35, 'rgba(220, 240, 255, 0.06)');
-      moonHalo.addColorStop(1, 'rgba(0,0,0,0)');
-      gCtx.fillStyle = moonHalo;
-      gCtx.fillRect(0, 0, W, H);
-
-      // Seamless Glowing Crescent Moon (Pure Vector Arcs, No Dark Cutout)
-      gCtx.save();
-      gCtx.translate(mx, my);
-      gCtx.rotate(-0.32);
-      const mr = W < 600 ? 16 : 22;
-      gCtx.fillStyle = 'rgba(255, 252, 236, 0.95)';
-      gCtx.shadowColor = 'rgba(255, 246, 200, 0.78)';
-      gCtx.shadowBlur = 22;
-      gCtx.beginPath();
-      gCtx.arc(0, 0, mr, 0.35 * Math.PI, 1.65 * Math.PI, false);
-      gCtx.quadraticCurveTo(-mr * 0.25, 0, Math.cos(0.35 * Math.PI) * mr, Math.sin(0.35 * Math.PI) * mr);
-      gCtx.closePath();
-      gCtx.fill();
-      gCtx.restore();
-
-      // Ethereal Aurora Ribbons
+      // 2. Ethereal Aurora Ribbons (cached sprites, bounded draw)
+      const maxDim = Math.max(W, H);
       const ax1 = W * (0.38 + Math.sin(time * 0.22) * 0.15);
       const ay1 = H * (0.34 + Math.cos(time * 0.18) * 0.06);
-      const aur1 = gCtx.createRadialGradient(ax1, ay1, 10, ax1, ay1, Math.max(W, H) * 0.54);
-      aur1.addColorStop(0, atm.aurora1);
-      aur1.addColorStop(1, 'rgba(0,0,0,0)');
-      gCtx.fillStyle = aur1;
-      gCtx.fillRect(0, 0, W, H);
+      const r1 = maxDim * 0.54;
+      gCtx.drawImage(SPRITES.aurora1, ax1 - r1, ay1 - r1, r1 * 2, r1 * 2);
 
       const ax2 = W * (0.72 + Math.cos(time * 0.19) * 0.14);
       const ay2 = H * (0.48 + Math.sin(time * 0.25) * 0.07);
-      const aur2 = gCtx.createRadialGradient(ax2, ay2, 10, ax2, ay2, Math.max(W, H) * 0.48);
-      aur2.addColorStop(0, atm.aurora2);
-      aur2.addColorStop(1, 'rgba(0,0,0,0)');
-      gCtx.fillStyle = aur2;
-      gCtx.fillRect(0, 0, W, H);
+      const r2 = maxDim * 0.48;
+      gCtx.drawImage(SPRITES.aurora2, ax2 - r2, ay2 - r2, r2 * 2, r2 * 2);
 
-      // Twinkling Starfield
+      // 3. Twinkling Starfield (single fillStyle, globalAlpha only)
+      gCtx.fillStyle = '#ffffff';
       for (let i = 0; i < stars.length; i++) {
         const s = stars[i];
         const tw = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(time * s.speed + s.phase));
-        gCtx.fillStyle = `rgba(255, 255, 255, ${(tw * atm.starAlpha).toFixed(3)})`;
-        gCtx.beginPath();
-        gCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        gCtx.fill();
+        gCtx.globalAlpha = tw * atm.starAlpha;
+        if (s.r < 1.2) {
+          const d = s.r * 2;
+          gCtx.fillRect(s.x - s.r, s.y - s.r, d, d);
+        } else {
+          gCtx.beginPath();
+          gCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          gCtx.fill();
+        }
       }
+      gCtx.globalAlpha = 1;
 
-      // Shooting Stars
+      // 4. Shooting Stars
       nextShootingStar -= dt;
       if (nextShootingStar <= 0) {
         spawnShootingStar();
@@ -1280,14 +1696,7 @@
         gCtx.stroke();
       }
 
-      // Soft Mist Along Bottom Garden Horizon
-      const mist = gCtx.createLinearGradient(0, H * 0.78, 0, H);
-      mist.addColorStop(0, 'rgba(14, 38, 36, 0)');
-      mist.addColorStop(1, 'rgba(8, 22, 24, 0.72)');
-      gCtx.fillStyle = mist;
-      gCtx.fillRect(0, H * 0.78, W, H * 0.22);
-
-      // Baby's Breath
+      // 5. Baby's Breath
       for (let i = 0; i < gypsoStems.length; i++) {
         const g = gypsoStems[i];
         g.age += dt;
@@ -1295,41 +1704,42 @@
         if (localT <= 0) continue;
         const prog = easeOutQuart(Math.min(1, localT / 1.8));
         const sway = Math.sin(time * 0.9 + g.swayPhase) * 8;
-        const curX = quadBezier(g.baseX, g.ctrlX + sway * 0.5, g.tipX + sway, prog);
+        const ctrlX = g.ctrlX + sway * 0.5;
+        const tipX = g.tipX + sway;
+        const curX = quadBezier(g.baseX, ctrlX, tipX, prog);
         const curY = quadBezier(g.baseY, g.ctrlY, g.tipY, prog);
 
         gCtx.strokeStyle = 'rgba(92, 134, 108, 0.45)';
         gCtx.lineWidth = 1.2;
-        gCtx.beginPath();
-        gCtx.moveTo(g.baseX, g.baseY);
-        for (let k = 1; k <= 14; k++) {
-          const t = (k / 14) * prog;
-          gCtx.lineTo(quadBezier(g.baseX, g.ctrlX + sway * 0.5, g.tipX + sway, t), quadBezier(g.baseY, g.ctrlY, g.tipY, t));
-        }
-        gCtx.stroke();
+        strokePartialQuadBezier(gCtx, g.baseX, g.baseY, ctrlX, g.ctrlY, tipX, g.tipY, prog);
 
         if (prog > 0.72) {
           const bProg = easeOutCubic((prog - 0.72) / 0.28);
+          gCtx.strokeStyle = 'rgba(130, 170, 145, 0.35)';
+          gCtx.lineWidth = 0.7;
+          gCtx.beginPath();
           for (let j = 0; j < g.buds.length; j++) {
             const b = g.buds[j];
-            const bx = curX + b.dx * bProg;
-            const by = curY + b.dy * bProg;
-            gCtx.strokeStyle = 'rgba(130, 170, 145, 0.35)';
-            gCtx.lineWidth = 0.7;
-            gCtx.beginPath();
             gCtx.moveTo(curX, curY);
-            gCtx.lineTo(bx, by);
-            gCtx.stroke();
+            gCtx.lineTo(curX + b.dx * bProg, curY + b.dy * bProg);
+          }
+          gCtx.stroke();
+
+          gCtx.fillStyle = '#ffffff';
+          for (let j = 0; j < g.buds.length; j++) {
+            const b = g.buds[j];
             const pulse = 0.72 + 0.28 * Math.sin(time * 2.2 + b.phase);
-            gCtx.fillStyle = `rgba(255, 255, 255, ${(0.9 * bProg * pulse).toFixed(2)})`;
+            gCtx.globalAlpha = 0.9 * bProg * pulse;
             gCtx.beginPath();
-            gCtx.arc(bx, by, b.r * bProg, 0, Math.PI * 2);
+            gCtx.arc(curX + b.dx * bProg, curY + b.dy * bProg, b.r * bProg, 0, Math.PI * 2);
             gCtx.fill();
           }
+          gCtx.globalAlpha = 1;
         }
       }
 
-      // Main Blooming Flowers
+      // 6. Main Blooming Flowers
+      gCtx.lineCap = 'round';
       for (let i = 0; i < flowers.length; i++) {
         const f = flowers[i];
         f.age += dt;
@@ -1342,26 +1752,18 @@
         let push = 0;
         const dxM = f.tipX - pointerX;
         const dyM = f.tipY - pointerY;
-        const distM = Math.hypot(dxM, dyM);
-        if (distM < 150) push = (dxM / (distM || 1)) * (1 - distM / 150) * 16;
+        const distSq = dxM * dxM + dyM * dyM;
+        if (distSq < 22500) {
+          const distM = Math.sqrt(distSq) || 1;
+          push = (dxM / distM) * (1 - distM / 150) * 16;
+        }
         const sway = Math.sin(time * f.swaySpeed + f.swayPhase) * 9 + push;
         const cx = f.ctrlX + sway * 0.45;
         const tx = f.tipX + sway;
 
-        const stemGrad = gCtx.createLinearGradient(f.baseX, f.baseY, tx, f.tipY);
-        stemGrad.addColorStop(0, '#162d22');
-        stemGrad.addColorStop(0.5, '#2d5742');
-        stemGrad.addColorStop(1, '#68967c');
-        gCtx.strokeStyle = stemGrad;
+        gCtx.strokeStyle = sharedStemGrad;
         gCtx.lineWidth = 2.6 * f.scale;
-        gCtx.lineCap = 'round';
-        gCtx.beginPath();
-        gCtx.moveTo(f.baseX, f.baseY);
-        for (let s = 1; s <= 18; s++) {
-          const t = (s / 18) * stemProg;
-          gCtx.lineTo(quadBezier(f.baseX, cx, tx, t), quadBezier(f.baseY, f.ctrlY, f.tipY, t));
-        }
-        gCtx.stroke();
+        strokePartialQuadBezier(gCtx, f.baseX, f.baseY, cx, f.ctrlY, tx, f.tipY, stemProg);
 
         for (let l = 0; l < f.leaves.length; l++) {
           const lf = f.leaves[l];
@@ -1380,16 +1782,29 @@
           spawnBurst(headX, headY, f.type === 'redRose' || (f.type === 'tulip' && f.tulipRed), 8);
         }
 
-        const sc = f.scale * (1 + Math.sin(time * 1.45 + f.swayPhase) * 0.025);
-        if (f.type === 'rose') drawRose(gCtx, headX, headY, sc, bloomProg, f.rotOffset, false);
-        else if (f.type === 'redRose') drawRose(gCtx, headX, headY, sc, bloomProg, f.rotOffset, true);
-        else if (f.type === 'tulip') drawTulip(gCtx, headX, headY, sc, bloomProg, f.tulipRed);
-        else if (f.type === 'peony') drawWhitePeony(gCtx, headX, headY, sc, bloomProg, f.rotOffset);
-        else if (f.type === 'lily') drawWhiteLily(gCtx, headX, headY, sc, bloomProg, f.rotOffset);
-        else drawWhiteDaisy(gCtx, headX, headY, sc, bloomProg, f.rotOffset);
+        const breath = 1 + Math.sin(time * 1.45 + f.swayPhase) * 0.025;
+        if (bloomProg >= 1) {
+          if (!f.cache) f.cache = buildFlowerCache(f);
+          const c = f.cache;
+          gCtx.drawImage(
+            c.canvas,
+            headX - c.anchorX * breath,
+            headY - c.anchorY * breath,
+            c.logicalW * breath,
+            c.logicalH * breath
+          );
+        } else if (bloomProg > 0.01) {
+          const sc = f.scale * breath;
+          if (f.type === 'rose') drawRose(gCtx, headX, headY, sc, bloomProg, f.rotOffset, false);
+          else if (f.type === 'redRose') drawRose(gCtx, headX, headY, sc, bloomProg, f.rotOffset, true);
+          else if (f.type === 'tulip') drawTulip(gCtx, headX, headY, sc, bloomProg, f.tulipRed);
+          else if (f.type === 'peony') drawWhitePeony(gCtx, headX, headY, sc, bloomProg, f.rotOffset);
+          else if (f.type === 'lily') drawWhiteLily(gCtx, headX, headY, sc, bloomProg, f.rotOffset);
+          else drawWhiteDaisy(gCtx, headX, headY, sc, bloomProg, f.rotOffset);
+        }
       }
 
-      // Fireflies
+      // 7. Fireflies (cached radial glow sprites, 0 gradients per frame)
       for (let i = 0; i < fireflies.length; i++) {
         const p = fireflies[i];
         p.x += p.vx + Math.sin(time * 0.9 + p.phase) * 0.25;
@@ -1398,30 +1813,30 @@
         if (p.x < -20) p.x = W + 15;
         if (p.x > W + 20) p.x = -15;
         const glowA = 0.28 + 0.68 * (0.5 + 0.5 * Math.sin(time * 2.2 + p.phase));
-        const g = gCtx.createRadialGradient(p.x, p.y, 0.2, p.x, p.y, p.r * 3.8);
-        g.addColorStop(0, p.roseTint ? `rgba(255, 190, 210, ${glowA.toFixed(2)})` : `rgba(255, 250, 224, ${glowA.toFixed(2)})`);
-        g.addColorStop(1, 'rgba(0,0,0,0)');
-        gCtx.fillStyle = g;
-        gCtx.beginPath();
-        gCtx.arc(p.x, p.y, p.r * 3.8, 0, Math.PI * 2);
-        gCtx.fill();
+        const rad = p.r * 3.8;
+        gCtx.globalAlpha = glowA;
+        gCtx.drawImage(p.roseTint ? SPRITES.glowRose : SPRITES.glowWarm, p.x - rad, p.y - rad, rad * 2, rad * 2);
       }
+      gCtx.globalAlpha = 1;
 
-      // Sparks
+      // 8. Sparks
       for (let i = sparkParticles.length - 1; i >= 0; i--) {
         const sp = sparkParticles[i];
         sp.life += dt; sp.x += sp.vx * dt; sp.y += sp.vy * dt;
         sp.vx *= 0.96; sp.vy *= 0.96;
         if (sp.life >= sp.maxLife) { sparkParticles.splice(i, 1); continue; }
         const a = 1 - sp.life / sp.maxLife;
-        gCtx.fillStyle = sp.crimson ? `rgba(255, 160, 185, ${a.toFixed(2)})` : `rgba(255, 253, 240, ${a.toFixed(2)})`;
+        gCtx.globalAlpha = a;
+        gCtx.fillStyle = sp.crimson ? '#ffa0b9' : '#fffdf0';
         gCtx.beginPath();
         gCtx.arc(sp.x, sp.y, sp.r * a, 0, Math.PI * 2);
         gCtx.fill();
       }
+      gCtx.globalAlpha = 1;
 
-      // Drifting Petals
-      if (Math.random() < 0.045 && fallingPetals.length < 28) spawnFallingPetal();
+      // 9. Drifting Petals
+      const maxPetals = isMobile ? 16 : 28;
+      if (Math.random() < 0.045 && fallingPetals.length < maxPetals) spawnFallingPetal();
       for (let i = fallingPetals.length - 1; i >= 0; i--) {
         const pt = fallingPetals[i];
         pt.x += pt.vx + Math.sin(time * 1.4 + pt.swayPhase) * 0.5;
@@ -1430,29 +1845,33 @@
         gCtx.save();
         gCtx.translate(pt.x, pt.y);
         gCtx.rotate(pt.rot);
-        gCtx.fillStyle = pt.crimson ? `rgba(235, 58, 92, ${pt.alpha})` : `rgba(255, 254, 250, ${pt.alpha})`;
+        gCtx.globalAlpha = pt.alpha;
+        gCtx.fillStyle = pt.crimson ? '#eb3a5c' : '#fffefa';
         gCtx.beginPath();
         gCtx.ellipse(0, 0, pt.size, pt.size * 0.56, 0, 0, Math.PI * 2);
         gCtx.fill();
         gCtx.restore();
       }
 
-      // Touch Ripples
+      // 10. Touch Ripples
+      gCtx.lineWidth = 1.3;
       for (let i = ripples.length - 1; i >= 0; i--) {
         const rp = ripples[i];
         rp.r += dt * 62; rp.alpha -= dt * 0.95;
         if (rp.alpha <= 0) { ripples.splice(i, 1); continue; }
-        gCtx.strokeStyle = rp.crimson ? `rgba(255, 145, 175, ${rp.alpha.toFixed(2)})` : `rgba(255, 255, 255, ${rp.alpha.toFixed(2)})`;
-        gCtx.lineWidth = 1.3;
+        gCtx.globalAlpha = rp.alpha;
+        gCtx.strokeStyle = rp.crimson ? '#ff91af' : '#ffffff';
         gCtx.beginPath();
         gCtx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
         gCtx.stroke();
       }
+      gCtx.globalAlpha = 1;
     }
 
     // ==================== PAGE 2: COSMIC NEBULA + LUMINOUS HEART ====================
     function spawnSurpriseSparks(x, y, count = 24) {
-      for (let i = 0; i < count; i++) {
+      const actual = isMobile ? Math.ceil(count * 0.65) : count;
+      for (let i = 0; i < actual; i++) {
         const ang = Math.random() * Math.PI * 2;
         const spd = 40 + Math.random() * 155;
         sSparks.push({
@@ -1469,53 +1888,67 @@
     function renderSurprise(dt) {
       sTime += dt;
 
-      // 1. Brand-New Rich Imperial Indigo & Velvet-Rose Cosmic Nebula Background
-      const bg = sCtx.createRadialGradient(W * 0.5, H * 0.48, 20, W * 0.5, H * 0.5, Math.max(W, H) * 0.85);
-      bg.addColorStop(0, '#361134');
-      bg.addColorStop(0.38, '#1e0a2e');
-      bg.addColorStop(0.72, '#0d071f');
-      bg.addColorStop(1, '#05020e');
-      sCtx.fillStyle = bg;
-      sCtx.fillRect(0, 0, W, H);
+      // 1. Static Imperial Indigo & Velvet-Rose Nebula Base (1 fast blit)
+      sCtx.drawImage(surpriseBgCache, 0, 0, W, H);
 
-      // 2. Sweeping Golden & Magenta Nebula Clouds
+      // 2. Sweeping Golden & Magenta Nebula Clouds (cached sprites)
+      const maxDim = Math.max(W, H);
       const nx1 = W * (0.28 + Math.sin(sTime * 0.28) * 0.14);
       const ny1 = H * (0.34 + Math.cos(sTime * 0.24) * 0.08);
-      const n1 = sCtx.createRadialGradient(nx1, ny1, 10, nx1, ny1, Math.max(W, H) * 0.48);
-      n1.addColorStop(0, 'rgba(255, 198, 95, 0.16)');
-      n1.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      sCtx.fillStyle = n1;
-      sCtx.fillRect(0, 0, W, H);
+      const nr1 = maxDim * 0.48;
+      sCtx.drawImage(SPRITES.nebulaGold, nx1 - nr1, ny1 - nr1, nr1 * 2, nr1 * 2);
 
       const nx2 = W * (0.72 + Math.cos(sTime * 0.26) * 0.14);
       const ny2 = H * (0.62 + Math.sin(sTime * 0.22) * 0.08);
-      const n2 = sCtx.createRadialGradient(nx2, ny2, 10, nx2, ny2, Math.max(W, H) * 0.46);
-      n2.addColorStop(0, 'rgba(255, 95, 155, 0.17)');
-      n2.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      sCtx.fillStyle = n2;
-      sCtx.fillRect(0, 0, W, H);
+      const nr2 = maxDim * 0.46;
+      sCtx.drawImage(SPRITES.nebulaMagenta, nx2 - nr2, ny2 - nr2, nr2 * 2, nr2 * 2);
 
       // 3. Diagonal Milky Way Dust Band
+      sCtx.fillStyle = '#ffe2af';
       for (let i = 0; i < sMilkyWay.length; i++) {
         const m = sMilkyWay[i];
         const tw = 0.5 + 0.5 * Math.sin(sTime * 1.4 + m.phase);
-        sCtx.fillStyle = `rgba(255, 226, 175, ${(m.alpha * tw).toFixed(3)})`;
-        sCtx.beginPath();
-        sCtx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-        sCtx.fill();
+        sCtx.globalAlpha = m.alpha * tw;
+        if (m.r < 1.3) {
+          const d = m.r * 2;
+          sCtx.fillRect(m.x - m.r, m.y - m.r, d, d);
+        } else {
+          sCtx.beginPath();
+          sCtx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+          sCtx.fill();
+        }
       }
 
-      // 4. Sparkling Golden & White Starfield
+      // 4. Sparkling Golden & White Starfield (batched by color)
+      sCtx.fillStyle = '#ffea91';
       for (let i = 0; i < sStars.length; i++) {
         const st = sStars[i];
-        const tw = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(sTime * st.speed + st.phase));
-        sCtx.fillStyle = st.gold
-          ? `rgba(255, 234, 145, ${tw.toFixed(2)})`
-          : `rgba(255, 255, 255, ${tw.toFixed(2)})`;
-        sCtx.beginPath();
-        sCtx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
-        sCtx.fill();
+        if (!st.gold) continue;
+        sCtx.globalAlpha = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(sTime * st.speed + st.phase));
+        if (st.r < 1.2) {
+          const d = st.r * 2;
+          sCtx.fillRect(st.x - st.r, st.y - st.r, d, d);
+        } else {
+          sCtx.beginPath();
+          sCtx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+          sCtx.fill();
+        }
       }
+      sCtx.fillStyle = '#ffffff';
+      for (let i = 0; i < sStars.length; i++) {
+        const st = sStars[i];
+        if (st.gold) continue;
+        sCtx.globalAlpha = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(sTime * st.speed + st.phase));
+        if (st.r < 1.2) {
+          const d = st.r * 2;
+          sCtx.fillRect(st.x - st.r, st.y - st.r, d, d);
+        } else {
+          sCtx.beginPath();
+          sCtx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+          sCtx.fill();
+        }
+      }
+      sCtx.globalAlpha = 1;
 
       // 5. Shooting Stars
       sNextShooting -= dt;
@@ -1554,63 +1987,48 @@
         const formEase = easeOutCubic(heartDrawProgress);
         const beat = heartDrawProgress >= 0.95 ? (1 + Math.sin(sTime * 3.1) * 0.035) : 1;
         const baseHeartScale = Math.min(W, H) * (W < 600 ? 0.0235 : 0.0225) * beat;
+        const halfW = W * 0.5;
+        const heartCY = H * 0.49;
 
         sCtx.save();
         sCtx.globalCompositeOperation = 'lighter';
 
-        // Soft glowing heart ribbon outline drawing itself cleanly around center
+        // Build path once, stroke twice (outer rosy-gold aura + crisp golden core)
         if (heartDrawProgress > 0.18) {
           const traceProg = easeOutCubic((heartDrawProgress - 0.18) / 0.82);
-          const maxSteps = Math.floor(140 * traceProg);
+          const maxSteps = Math.floor(HEART_STEPS * traceProg);
 
-          // Outer rosy-gold aura stroke
-          sCtx.strokeStyle = 'rgba(255, 130, 178, 0.35)';
-          sCtx.lineWidth = 10;
           sCtx.lineCap = 'round';
           sCtx.beginPath();
           for (let i = 0; i <= maxSteps; i++) {
-            const t = (i / 140) * Math.PI * 2;
-            const pt = heartXY(t, baseHeartScale);
-            if (i === 0) sCtx.moveTo(pt.x, pt.y);
-            else sCtx.lineTo(pt.x, pt.y);
+            const pt = HEART_RING_UNIT[i];
+            const px = halfW + pt.hx * baseHeartScale;
+            const py = heartCY + pt.hy * baseHeartScale;
+            if (i === 0) sCtx.moveTo(px, py);
+            else sCtx.lineTo(px, py);
           }
+
+          sCtx.strokeStyle = 'rgba(255, 130, 178, 0.35)';
+          sCtx.lineWidth = 10;
           sCtx.stroke();
 
-          // Crisp bright golden-rose core heart line
           sCtx.strokeStyle = 'rgba(255, 232, 168, 0.82)';
           sCtx.lineWidth = 2.2;
-          sCtx.beginPath();
-          for (let i = 0; i <= maxSteps; i++) {
-            const t = (i / 140) * Math.PI * 2;
-            const pt = heartXY(t, baseHeartScale);
-            if (i === 0) sCtx.moveTo(pt.x, pt.y);
-            else sCtx.lineTo(pt.x, pt.y);
-          }
           sCtx.stroke();
         }
 
-        // Swirling Golden-Rose Particles Converging into the Heart Silhouette
+        // Swirling Golden-Rose Particles Converging into the Heart Silhouette (cached sprites)
         for (let i = 0; i < heartParticles.length; i++) {
           const hp = heartParticles[i];
-          const target = heartXY(hp.t, baseHeartScale);
-          const cx = hp.sx + (target.x - hp.sx) * formEase;
-          const cy = hp.sy + (target.y - hp.sy) * formEase;
+          const tx = halfW + hp.hx * baseHeartScale;
+          const ty = heartCY + hp.hy * baseHeartScale;
+          const cx = hp.sx + (tx - hp.sx) * formEase;
+          const cy = hp.sy + (ty - hp.sy) * formEase;
           const tw = 0.55 + 0.45 * Math.sin(sTime * 4.2 + hp.phase);
+          const rad = hp.r * 3.4;
 
-          const g = sCtx.createRadialGradient(cx, cy, 0.2, cx, cy, hp.r * 3.4);
-          if (hp.gold) {
-            g.addColorStop(0, `rgba(255, 248, 185, ${(0.95 * tw).toFixed(2)})`);
-            g.addColorStop(0.5, `rgba(255, 205, 80, ${(0.55 * tw).toFixed(2)})`);
-            g.addColorStop(1, 'rgba(255, 190, 50, 0)');
-          } else {
-            g.addColorStop(0, `rgba(255, 215, 232, ${(0.92 * tw).toFixed(2)})`);
-            g.addColorStop(0.5, `rgba(255, 110, 162, ${(0.52 * tw).toFixed(2)})`);
-            g.addColorStop(1, 'rgba(255, 90, 145, 0)');
-          }
-          sCtx.fillStyle = g;
-          sCtx.beginPath();
-          sCtx.arc(cx, cy, hp.r * 3.4, 0, Math.PI * 2);
-          sCtx.fill();
+          sCtx.globalAlpha = tw;
+          sCtx.drawImage(hp.gold ? SPRITES.glowHeartGold : SPRITES.glowHeartRose, cx - rad, cy - rad, rad * 2, rad * 2);
         }
 
         sCtx.restore();
@@ -1627,41 +2045,43 @@
         sCtx.save();
         sCtx.translate(p.x, p.y);
         sCtx.rotate(p.rot);
-        sCtx.fillStyle = p.crimson
-          ? `rgba(238, 72, 112, ${p.alpha})`
-          : `rgba(255, 250, 244, ${p.alpha})`;
+        sCtx.globalAlpha = p.alpha;
+        sCtx.fillStyle = p.crimson ? '#ee4870' : '#fffaf4';
         sCtx.beginPath();
         sCtx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2);
         sCtx.fill();
         sCtx.restore();
       }
 
-      // 8. Interactive Golden Sparks
-      sCtx.save();
-      sCtx.globalCompositeOperation = 'lighter';
-      for (let i = sSparks.length - 1; i >= 0; i--) {
-        const sp = sSparks[i];
-        sp.life += dt;
-        sp.x += sp.vx * dt;
-        sp.y += sp.vy * dt;
-        sp.vx *= 0.96;
-        sp.vy *= 0.96;
-        if (sp.life >= sp.maxLife) { sSparks.splice(i, 1); continue; }
-        const a = 1 - sp.life / sp.maxLife;
-        const glow = sCtx.createRadialGradient(sp.x, sp.y, 0.2, sp.x, sp.y, sp.r * 3.4);
-        glow.addColorStop(0, sp.gold ? `rgba(255, 246, 170, ${a.toFixed(2)})` : `rgba(255, 255, 255, ${a.toFixed(2)})`);
-        glow.addColorStop(1, 'rgba(255, 200, 70, 0)');
-        sCtx.fillStyle = glow;
-        sCtx.beginPath();
-        sCtx.arc(sp.x, sp.y, sp.r * 3.4, 0, Math.PI * 2);
-        sCtx.fill();
+      // 8. Interactive Golden Sparks (cached sprites)
+      if (sSparks.length > 0) {
+        sCtx.save();
+        sCtx.globalCompositeOperation = 'lighter';
+        for (let i = sSparks.length - 1; i >= 0; i--) {
+          const sp = sSparks[i];
+          sp.life += dt;
+          sp.x += sp.vx * dt;
+          sp.y += sp.vy * dt;
+          sp.vx *= 0.96;
+          sp.vy *= 0.96;
+          if (sp.life >= sp.maxLife) { sSparks.splice(i, 1); continue; }
+          const a = 1 - sp.life / sp.maxLife;
+          const rad = sp.r * 3.4;
+          sCtx.globalAlpha = a;
+          sCtx.drawImage(sp.gold ? SPRITES.sparkGold : SPRITES.sparkWhite, sp.x - rad, sp.y - rad, rad * 2, rad * 2);
+        }
+        sCtx.restore();
       }
-      sCtx.restore();
     }
 
     // ==================== MAIN LOOP ====================
     let lastTs = 0;
+    let rafId = 0;
     function mainLoop(ts) {
+      if (document.hidden) {
+        rafId = 0;
+        return;
+      }
       const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
       lastTs = ts;
       time += dt;
@@ -1672,8 +2092,15 @@
         renderSurprise(dt);
       }
       renderStarburstOverlay(dt);
-      requestAnimationFrame(mainLoop);
+      rafId = requestAnimationFrame(mainLoop);
     }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && !rafId) {
+        lastTs = performance.now();
+        rafId = requestAnimationFrame(mainLoop);
+      }
+    });
 
     // ==================== CHOREOGRAPHY: EXPLOSION → HEART → LETTER-BY-LETTER TEXT ====================
     const LOVE_WORDS = ['Seni', 'Seviyorum', 'Birtanemm'];
@@ -1717,6 +2144,12 @@
         msgEl.appendChild(wSpan);
       });
 
+      // Measure character positions once upfront to avoid per-letter layout thrashing
+      const charCenters = charSpans.map(sp => {
+        const rect = sp.getBoundingClientRect();
+        return rect.width > 0 ? { x: rect.left + rect.width * 0.5, y: rect.top + rect.height * 0.5 } : null;
+      });
+
       // Heart finishes forming around ~1.5s, THEN text begins writing letter-by-letter!
       revealTimers.push(setTimeout(() => {
         divTop.style.opacity = '1';
@@ -1728,9 +2161,9 @@
       charSpans.forEach((sp, idx) => {
         const tId = setTimeout(() => {
           sp.classList.add('visible');
-          const rect = sp.getBoundingClientRect();
-          if (rect.width > 0) {
-            spawnSurpriseSparks(rect.left + rect.width * 0.5, rect.top + rect.height * 0.5, 5);
+          const center = charCenters[idx];
+          if (center) {
+            spawnSurpriseSparks(center.x, center.y, 5);
           }
           if (appState.audioOn) {
             const chord = CHORDS[idx % CHORDS.length];
@@ -1887,7 +2320,7 @@
       stepIndex++;
     }
 
-    // Custom MP3 Player ('muzik.mp3' in same folder on Netlify) with automatic piano fallback
+    // Custom MP3 Player ('kir_papatyasi.mp3' in same folder) with automatic piano fallback
     let customAudio = null;
     let usingCustomMp3 = false;
 
@@ -1902,10 +2335,12 @@
 
     function toggleAudio() {
       appState.audioOn = !appState.audioOn;
-      const icon = document.getElementById('audioIcon');
+      const iconMusic = document.getElementById('audioIconMusic');
+      const iconPlaying = document.getElementById('audioIconPlaying');
       const label = document.getElementById('audioLabel');
       if (appState.audioOn) {
-        icon.setAttribute('data-lucide', 'volume-2');
+        iconMusic.classList.add('hidden');
+        iconPlaying.classList.remove('hidden');
         label.textContent = 'Çalıyor';
         try {
           if (!customAudio) {
@@ -1940,10 +2375,10 @@
           try { customAudio.pause(); } catch (e) {}
         }
         usingCustomMp3 = false;
-        icon.setAttribute('data-lucide', 'music');
+        iconPlaying.classList.add('hidden');
+        iconMusic.classList.remove('hidden');
         label.textContent = 'Müzik';
       }
-      if (window.lucide) lucide.createIcons();
     }
 
     let toastTimer = null;
@@ -1960,7 +2395,10 @@
       const type = pickFlowerType();
       const isCrimson = type === 'redRose';
       flowers.push(createFlower(x, y, type, 0));
-      if (flowers.length > 44) flowers.shift();
+      const maxFlowers = isMobile ? 22 : 44;
+      if (flowers.length > maxFlowers) {
+        disposeFlowerCache(flowers.shift());
+      }
       ripples.push({ x, y, r: 5, alpha: 0.85, crimson: isCrimson });
       spawnBurst(x, y, isCrimson, 14);
       if (appState.audioOn) {
@@ -1998,6 +2436,7 @@
 
     document.getElementById('atmosphereBtn').addEventListener('click', () => {
       appState.atmosphereIdx = (appState.atmosphereIdx + 1) % ATMOSPHERES.length;
+      rebuildAtmosphereAssets();
       showToast(ATMOSPHERES[appState.atmosphereIdx].label);
     });
 
@@ -2018,18 +2457,34 @@
     });
 
     // ==================== BOOTSTRAP ====================
+    let resizeTimer = null;
+    let lastResizeW = 0;
+    let lastResizeH = 0;
     window.addEventListener('resize', () => {
-      resizeAll();
-      initBouquetChoreography();
-      if (appState.activePage === 'surprise') initFormingHeart();
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        const newW = window.innerWidth;
+        const newH = window.innerHeight;
+        const widthChanged = Math.abs(newW - lastResizeW) > 24;
+        const heightChanged = Math.abs(newH - lastResizeH) > 80;
+        if (!widthChanged && !heightChanged) return;
+        lastResizeW = newW;
+        lastResizeH = newH;
+        resizeAll();
+        if (widthChanged) initBouquetChoreography();
+        if (appState.activePage === 'surprise') initFormingHeart();
+      }, 150);
     });
 
     window.addEventListener('load', () => {
+      initSprites();
+      lastResizeW = window.innerWidth;
+      lastResizeH = window.innerHeight;
       resizeAll();
       initFireflies();
       initBouquetChoreography();
-      if (window.lucide) lucide.createIcons();
-      requestAnimationFrame(mainLoop);
+      lastTs = performance.now();
+      rafId = requestAnimationFrame(mainLoop);
     });
   </script>
 </body>
